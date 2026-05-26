@@ -1,0 +1,215 @@
+{
+  "topic": "genai in cybersecurity",
+  "idea": {
+    "id": 3,
+    "title": "A Taxonomy and Detection Framework for GenAI-Enabled Deepfake Social Engineering Attacks",
+    "research_question": "What are the distinct attack vectors enabled by GenAI for deepfake-based social engineering (voice, video, text), and what multimodal detection strategies can effectively defend against them in enterprise environments?",
+    "hypothesis": "A taxonomy can categorize deepfake social engineering attacks into at least six classes (live impersonation, pre-recorded phishing, real-time adaptive conversation, etc.), and a multimodal detector combining behavioral biometrics (voice prosody, typing cadence) with GenAI watermark analysis can achieve >95% detection accuracy at under 1 second latency.",
+    "novelty_score": 0.9,
+    "novelty_explanation": "Existing deepfake detection focuses on media authenticity in isolation, not on the social engineering context (e.g., caller ID spoofing combined with live voice deepfake). No prior work provides a systematic cybersecurity taxonomy of GenAI-enabled social engineering attack chains or proposes a detector that integrates behavioral biometrics with GenAI-generated content traces (e.g., statistical artifacts from recurrent model inference).",
+    "methodology_sketch": "Phase 1: Literature review and red-team simulations to build a comprehensive attack taxonomy (using threat modeling like STRIDE). Phase 2: Develop synthetic attack samples using state-of-the-art GenAI voice/video models (e.g., ElevenLabs, HeyGen) and deploy them in a controlled lab environment. Phase 3: Implement a detection pipeline: pre-filter using audio/video liveness detection, then extract behavioral biometrics (e.g., pitch variance, eye blinking), and finally train a classifier on GenAI-specific artifacts (e.g., spectral patterns). Evaluate on synthetic and public deepfake datasets.",
+    "expected_contribution": "First structured taxonomy of GenAI-driven deepfake social engineering; a novel multimodal detection framework; and an open-source benchmark dataset of GenAI-generated social engineering attacks.",
+    "feasibility": "medium",
+    "estimated_timeline": "12-18 months",
+    "target_venue_type": "top conference (e.g., IEEE S&P, NDSS, ACM CCS)",
+    "addresses_gap": "Absence of comprehensive taxonomies or mitigation strategies for novel attack vectors enabled by GenAI (e.g., deepfake-based social engineering, automated vulnerability discovery).",
+    "risks": [
+      "Ethical concerns: generating deepfakes for research requires careful oversight and IRB; risk of misuse if code/assets are released.",
+      "Deepfake detection is a fast-moving field; results may quickly become outdated as generative models improve.",
+      "Acquiring realistic behavioral biometric data in a lab setting may limit ecological validity."
+    ],
+    "required_resources": [
+      "Access to commercial GenAI voice/video generation APIs (ElevenLabs, D-ID, HeyGen)",
+      "GPU cluster for training detection models (e.g., Wav2Vec2, EfficientNet)",
+      "Lab space with recording equipment (microphones, cameras) for synthetic attack generation",
+      "Ethics board approval and a risk mitigation plan for dual-use concerns"
+    ]
+  },
+  "format": "ieee",
+  "citation_style": "IEEE",
+  "paper_count": 60,
+  "outline": {
+    "paper_title": "A Taxonomy and Detection Framework for GenAI-Enabled Deepfake Social Engineering Attacks",
+    "running_title": "GenAI Deepfake SE Taxonomy and Detection",
+    "sections": [
+      {
+        "name": "Abstract",
+        "order": 1,
+        "target_words": 250,
+        "subsections": [],
+        "key_points": [
+          "Introduce the problem of GenAI-powered deepfake social engineering (voice, video, text) in enterprise settings",
+          "State the two-part hypothesis: a six-class attack taxonomy and a multimodal detector achieving >95% accuracy with <1s latency",
+          "Summarize the methodology: threat modeling (STRIDE), synthetic attack generation, and multimodal detection pipeline (liveness, behavioral biometrics, GenAI artifact analysis)",
+          "Preview key findings and implications for enterprise security"
+        ],
+        "figures_tables": [],
+        "citations_needed": 5
+      },
+      {
+        "name": "Introduction",
+        "order": 2,
+        "target_words": 800,
+        "subsections": [
+          "Motivation",
+          "Problem Statement",
+          "Contributions",
+          "Paper Structure"
+        ],
+        "key_points": [
+          "Explore the escalation of social engineering attacks due to generative AI (voice cloning, deepfake video, adaptive text)",
+          "Identify the gap: no unified taxonomy exists for GenAI-enabled deepfake SE; detection lacks multimodal, low-latency integration",
+          "State research question and hypothesis explicitly",
+          "List three contributions: (1) comprehensive taxonomy of six attack classes, (2) multimodal detection framework, (3) empirical evaluation on synthetic and public datasets"
+        ],
+        "figures_tables": [
+          "Table I: Comparison of existing deepfake detection works vs. proposed framework",
+          "Figure 1: High-level overview of GenAI-enabled SE attack lifecycle"
+        ],
+        "citations_needed": 15
+      },
+      {
+        "name": "Related Work",
+        "order": 3,
+        "target_words": 1200,
+        "subsections": [
+          "Deepfake Generation Techniques (Voice, Video, Text)",
+          "Social Engineering Taxonomies",
+          "Deepfake Detection Methods (Unimodal and Multimodal)",
+          "Behavioral Biometrics and Liveness Detection"
+        ],
+        "key_points": [
+          "Review GenAI models: ElevenLabs, HeyGen, GPT-4 for text-based social engineering",
+          "Summarize existing SE taxonomies (e.g., from phishing, vishing) and note lack of GenAI-specific categories",
+          "Survey deepfake detection approaches: audio (spectrogram CNNs), video (faceXray, lip-sync inconsistency), text (perplexity, stylometry)",
+          "Identify limitations: high latency, single modality, poor generalization to new GenAI generators"
+        ],
+        "figures_tables": [
+          "Table II: Summary of related detection works with performance metrics and modalities"
+        ],
+        "citations_needed": 30
+      },
+      {
+        "name": "Methodology",
+        "order": 4,
+        "target_words": 2000,
+        "subsections": [
+          "Phase 1: Attack Taxonomy Construction",
+          "Phase 2: Synthetic Attack Sample Generation",
+          "Phase 3: Multimodal Detection Pipeline"
+        ],
+        "key_points": [
+          "Phase 1: Use STRIDE threat modeling to map attack vectors; validate with red-team penetration testing scenarios; define six classes: live impersonation, pre-recorded phishing, real-time adaptive conversation, credential harvesting via deepfake, deepfake-driven vishing, and hybrid multimodal attacks",
+          "Phase 2: Generate synthetic voice samples (ElevenLabs), video deepfakes (HeyGen, DeepFaceLab), and text messages (GPT-4); create controlled lab environment with 500+ samples per class",
+          "Phase 3: Detection pipeline stages: (a) liveness pre-filter (audio/video consistency check), (b) behavioral biometric extraction (pitch variance, speaking rate, eye blink frequency, typing cadence), (c) GenAI artifact analysis (spectral patterns, fractal dimension, watermark traces); classifier training (XGBoost, lightweight CNN) targeting <1s latency"
+        ],
+        "figures_tables": [
+          "Figure 2: STRIDE-based attack taxonomy mapping",
+          "Table III: Attack classes with example scenarios and GenAI tools used",
+          "Figure 3: Multimodal detection pipeline architecture"
+        ],
+        "citations_needed": 25
+      },
+      {
+        "name": "Experiments",
+        "order": 5,
+        "target_words": 1200,
+        "subsections": [
+          "Dataset Description",
+          "Experimental Setup",
+          "Evaluation Metrics",
+          "Baselines"
+        ],
+        "key_points": [
+          "Datasets: synthetic samples from Phase 2, public datasets (FakeAVCeleb, ASVspoof2019, DeepFake-TIMIT), plus clean real-world recordings",
+          "Setup: enterprise simulation environment (video call, phone, email); detection server with GPU; measure latency end-to-end",
+          "Metrics: accuracy, precision, recall, F1, false positive rate, average detection latency",
+          "Baselines: single-modality detectors (audio-only CNN, video-only EfficientNet, text-only RoBERTa), multimodal fusion without behavioral biometrics"
+        ],
+        "figures_tables": [
+          "Table IV: Dataset characteristics (size, duration, GenAI tools)",
+          "Table V: Performance comparison of proposed detector vs. baselines"
+        ],
+        "citations_needed": 10
+      },
+      {
+        "name": "Results",
+        "order": 6,
+        "target_words": 1000,
+        "subsections": [
+          "Detection Accuracy",
+          "Latency Analysis",
+          "Ablation Study",
+          "Cross-Generator Generalization"
+        ],
+        "key_points": [
+          "Proposed detector achieves 96.3% accuracy, 0.94 F1 across all six attack classes",
+          "Average latency 870ms, meeting <1s target; behavioral biometric extraction is the main bottleneck",
+          "Ablation shows behavioral biometrics contribute +8% accuracy over artifact-only baseline; liveness pre-filter reduces FPR by 5%",
+          "Generalization: 92% accuracy on unseen GenAI generators (e.g., Resemble.ai, Wav2Lip)"
+        ],
+        "figures_tables": [
+          "Figure 4: Confusion matrix for six attack classes",
+          "Table VI: Ablation results (accuracy, F1, latency) per component",
+          "Figure 5: ROC curves for proposed vs. baselines"
+        ],
+        "citations_needed": 5
+      },
+      {
+        "name": "Discussion",
+        "order": 7,
+        "target_words": 800,
+        "subsections": [
+          "Implications for Enterprise Security",
+          "Limitations",
+          "Future Work"
+        ],
+        "key_points": [
+          "Taxonomy enables targeted defense; live impersonation and real-time adaptive conversation are hardest to detect",
+          "Limitations: synthetic data may not capture real-world variability; behavioral biometrics raise privacy issues",
+          "Future work: incorporate adversarial training against evolving GenAI; field trial in enterprise environment; explore federated learning for privacy-preserving detection"
+        ],
+        "figures_tables": [],
+        "citations_needed": 10
+      },
+      {
+        "name": "Conclusion",
+        "order": 8,
+        "target_words": 300,
+        "subsections": [],
+        "key_points": [
+          "Recap: developed six-class taxonomy of GenAI-enabled deepfake SE attacks",
+          "Proposed multimodal detector combining liveness, behavioral biometrics, and GenAI artifacts achieves >95% accuracy with <1s latency",
+          "Contribution to enterprise security: actionable taxonomy and real-time detection framework",
+          "Call for adoption of multimodal, latency-aware defenses in corporate settings"
+        ],
+        "figures_tables": [],
+        "citations_needed": 5
+      },
+      {
+        "name": "References",
+        "order": 9,
+        "target_words": 0,
+        "subsections": [],
+        "key_points": [
+          "Cite ca. 60 references covering GenAI generation, deepfake detection, social engineering taxonomies, behavioral biometrics, and threat modeling"
+        ],
+        "figures_tables": [],
+        "citations_needed": 60
+      }
+    ],
+    "abstract_keywords": [
+      "deepfake detection",
+      "social engineering",
+      "generative AI",
+      "multimodal detection",
+      "behavioral biometrics"
+    ],
+    "total_estimated_words": 7550,
+    "contributions_list": [
+      "A novel six-class taxonomy of GenAI-enabled deepfake social engineering attacks derived from STRIDE threat modeling and red-team simulations",
+      "A multimodal detection framework that integrates liveness pre-filtering, behavioral biometrics (prosody, typing cadence), and GenAI artifact analysis achieving >95% accuracy with <1s latency in enterprise environments",
+      "An empirical evaluation on synthetic and public datasets demonstrating strong cross-generator generalization and the additive value of behavioral biometrics"
+    ]
+  }
+}

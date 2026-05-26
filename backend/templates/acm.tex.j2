@@ -1,0 +1,33 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{<< title >>}
+
+<% for author in authors %>
+\author{<< author >>}
+\affiliation{\institution{Institution}}
+<% endfor %>
+
+\begin{abstract}
+<< abstract >>
+\end{abstract}
+
+\keywords{<< keywords | join(', ') >>}
+
+\maketitle
+
+<% for section in sections %>
+\section{<< section.name >>}
+<< section.content >>
+
+<% endfor %>
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

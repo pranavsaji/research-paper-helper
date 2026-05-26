@@ -1,0 +1,43 @@
+\documentclass{article}
+\usepackage[final]{neurips_2024}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{natbib}
+
+\title{<< title >>}
+
+\author{
+<% for author in authors %>
+  << author >><% if not loop.last %> \And <% endif %>
+<% endfor %>
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+<< abstract >>
+\end{abstract}
+
+\textbf{Keywords:} << keywords | join(', ') >>
+
+<% for section in sections %>
+\section{<< section.name >>}
+<< section.content >>
+
+<% endfor %>
+
+\bibliographystyle{abbrvnat}
+\bibliography{references}
+
+\end{document}

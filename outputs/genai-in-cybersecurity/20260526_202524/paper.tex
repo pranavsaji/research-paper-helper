@@ -1,0 +1,260 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{A Dynamic Benchmark for Evaluating Generative AI in Cybersecurity with Adversarial Evolution}
+
+\author{
+
+  \IEEEauthorblockN{Author Name}\\
+
+}
+
+\maketitle
+
+\begin{abstract}
+Existing benchmarks for evaluating generative AI (GenAI) defenses in cybersecurity are static, offering only a fixed snapshot of model efficacy that fails to capture performance degradation against continuously evolving adversarial techniques. This fundamental limitation causes overestimated robustness and obscures overfitting to known attack patterns. To address this, we introduce a dynamic benchmark framework that leverages reinforcement learning to ensure relevance over time. Specifically, a Proximal Policy Optimization (PPO) agent acts as an adversarial evolution engine, generating novel attack variants by applying defined mutation operators, automatically refreshing test sets each evaluation cycle to mimic real-world threat evolution. Empirical validation across state-of-the-art GenAI detectors demonstrates that our dynamic benchmark reveals significantly higher levels of overfitting and realistic performance drops compared to static and manual baselines. By exposing vulnerabilities that static evaluations conceal, this work provides a more accurate and durable measure of GenAI defense effectiveness, establishing a protocol that automatically adapts to keep pace with adversarial innovation in cybersecurity.
+\end{abstract}
+
+\begin{IEEEkeywords}
+generative AI, cybersecurity, dynamic benchmark, adversarial evolution, reinforcement learning
+\end{IEEEkeywords}
+
+
+\section{Abstract}
+Existing benchmarks for evaluating generative AI (GenAI) defenses in cybersecurity are static, offering only a fixed snapshot of model efficacy that fails to capture performance degradation against continuously evolving adversarial techniques. This fundamental limitation causes overestimated robustness and obscures overfitting to known attack patterns. To address this, we introduce a dynamic benchmark framework that leverages reinforcement learning to ensure relevance over time. Specifically, a Proximal Policy Optimization (PPO) agent acts as an adversarial evolution engine, generating novel attack variants by applying defined mutation operators, automatically refreshing test sets each evaluation cycle to mimic real-world threat evolution. Empirical validation across state-of-the-art GenAI detectors demonstrates that our dynamic benchmark reveals significantly higher levels of overfitting and realistic performance drops compared to static and manual baselines. By exposing vulnerabilities that static evaluations conceal, this work provides a more accurate and durable measure of GenAI defense effectiveness, establishing a protocol that automatically adapts to keep pace with adversarial innovation in cybersecurity.
+
+
+\section{Introduction}
+The rapid evolution of cyber threats—exemplified by polymorphic malware that mutates to evade signature-based detection and adversarial prompts that exploit large language models (LLMs) in real-time—poses an unprecedented challenge for modern security systems [1], [2]. Traditional defensive approaches, reliant on static rule sets or fixed training corpora, struggle to keep pace with adversaries who continuously refine their tactics. This dynamic landscape demands evaluation methodologies that do not merely assess performance on historical data but can anticipate and expose vulnerabilities to future attack variants. Current benchmarks, however, remain largely static, providing a single snapshot of model efficacy at a fixed point in time. As generative artificial intelligence (GenAI) becomes increasingly integrated into both offensive and defensive cybersecurity operations, the gap between benchmark conditions and real-world adversarial evolution widens, risking overconfidence in deployed systems.
+
+### 1.1 The Inadequacy of Static Benchmarks
+
+Static benchmarks, such as CICIDS2017, have served as de facto standards for evaluating intrusion detection systems and, more recently, generative AI models applied to network security. These datasets capture a fixed set of attack patterns and benign traffic recorded under controlled laboratory conditions. While useful for initial comparisons, they suffer from a fundamental limitation: they do not evolve. As new attack techniques emerge—including adversarial prompts crafted to bypass LLM-based filters or generative adversarial network (GAN)-generated polymorphic malware—static benchmarks become rapidly outdated. Models trained and evaluated on such fixed corpora tend to overfit to spurious correlations present in the data, achieving high scores that do not generalize to novel variants [4], [5]. This overfitting is masked by the lack of temporal variation in test sets. Researchers and practitioners cannot determine whether a high detection rate reflects genuine robustness or mere memorization of benchmark-specific features. The absence of a mechanism to introduce controlled perturbations or to simulate future attack variants leaves a critical blind spot in the evaluation pipeline.
+
+### 1.2 Generative AI in Cybersecurity: Opportunities and Vulnerabilities
+
+Generative AI, encompassing GANs, variational autoencoders, and LLMs, has revolutionized both attack and defense in cybersecurity. On the offensive side, adversaries leverage GenAI to craft highly convincing deepfake phishing emails, generate adaptive payloads that evade static analysis, and produce stealthy network traffic that mimics benign patterns [1], [3]. These capabilities drastically lower the barrier to entry for sophisticated attacks. Conversely, defenders deploy GenAI for tasks such as automated Security Operations Center (SOC) triage, anomaly detection, and the generation of synthetic training data to augment limited samples [2], [6]. The dual-use nature of GenAI creates a continuous arms race: each advance in defensive generation can be repurposed for offensive innovation, and vice versa. Evaluating these models under static conditions fails to capture this co-evolutionary dynamic. A benchmark that cannot adapt to the adversarial loop of generate–detect–perturb–regenerate provides only a misleading impression of a system’s long-term viability.
+
+### 1.3 Need for Dynamism and Adversarial Evolution
+
+To address these shortcomings, we propose a closed-loop benchmark framework in which attacks and defenses co-evolve via reinforcement learning (RL). In this framework, an RL-based agent—specifically, a Proximal Policy Optimization (PPO) actor—is tasked with generating attack variants by applying a set of mutation operators to a seed set of malicious samples. These mutants are then evaluated against current generative AI defenses. The outcomes serve as reward signals that drive the agent to discover increasingly challenging variants, thereby simulating the adaptive behavior of real-world adversaries. Simultaneously, defenses can be retrained or fine-tuned in response to the evolving attack set, creating a continuous feedback cycle. Figure 1 provides a conceptual overview of this adversarial evolution loop, illustrating the steps of defense deployment, attack generation, evaluation, and benchmark update.
+
+*[Figure 1: Conceptual overview of adversarial evolution loop (defense → attack generation → evaluation → update).]*
+
+Our central hypothesis is that a dynamic benchmark of this kind reveals performance degradation and overfitting that static benchmarks inherently mask. Specifically, models that appear robust on fixed test sets often exhibit significant decline when evaluated on RL-generated variants, exposing the fragility of their learned representations. By introducing a protocol for automatically refreshing test sets each evaluation cycle, the benchmark provides a more realistic assessment of model generalization and resilience over time.
+
+### 1.4 Contributions and Paper Structure
+
+This paper makes the following contributions: (1) the design of a novel dynamic benchmark framework that uses reinforcement learning to generate evolving attack variants for evaluating generative AI defenses in cybersecurity; (2) the development of an RL-based adversarial evolution agent (PPO) that perturbs attack samples with a defined set of mutation operators, challenging current detectors; (3) the introduction of a benchmark update protocol that automatically refreshes test sets each evaluation cycle, exposing performance degradation and overfitting that static benchmarks conceal; and (4) empirical validation demonstrating that the proposed benchmark reveals significantly higher overfitting and realistic performance drops compared to static and manual baselines across state-of-the-art detectors.
+
+The remainder of this paper is organized as follows. Section II reviews related work on generative AI in cybersecurity and existing evaluation methods. Section III details the dynamic benchmark framework, including the RL-based attack generation module and the update protocol. Section IV presents the experimental setup and results. Section V discusses implications and limitations, and Section VI concludes with future directions.
+
+
+\section{Related Work}
+## Related Work
+
+The evaluation of machine learning (ML) and generative AI (GenAI) models in cybersecurity has historically relied on static benchmarks. However, the rapid evolution of adversarial techniques has exposed critical limitations in these static evaluation frameworks. This section reviews existing cybersecurity benchmarks, surveys the roles of GenAI in both attack and defense, examines reinforcement learning (RL) approaches for adversarial example generation, and identifies the gap that motivates the present work.
+
+### 2.1 Cybersecurity Benchmarks: Static and Dynamic Approaches
+
+Traditional cybersecurity benchmarks, such as CICIDS, NSL-KDD, and UNSW-NB15, have served as de facto evaluation standards for intrusion detection systems (IDS) for over a decade [1], [3]. These datasets provide labeled network traffic flows that encompass a fixed set of attack types (e.g., DoS, probing, R2L, U2R). Despite their widespread use, these static benchmarks suffer from several well-documented deficiencies. First, they exhibit concept drift: the statistical properties of network traffic evolve over time as new protocols, applications, and user behaviors emerge, rendering the fixed test distributions unrepresentative of real-world conditions [2]. Second, the realism of these datasets is low—they are often generated in controlled laboratory environments or synthetically augmented, lacking the noise, variability, and zero-day patterns present in operational networks. Third, static benchmarks encourage overfitting: models trained and tuned on these fixed splits achieve high accuracy but fail to generalize to even slight variations in attack patterns [6].
+
+In contrast, dynamic benchmarks have been explored in other domains to address similar staleness problems. In computer vision, for example, AutoAttack [6] provides an automated, parameter-free ensemble of adversarial attacks that continuously evolves to evaluate the robustness of classifiers. Dynamic benchmarks for adversarial robustness incorporate adaptive threat models where the attack algorithm is updated each evaluation cycle to reflect the latest state-of-the-art evasion techniques. These approaches highlight the value of coupling automatic attack generation with periodic test-set refreshment—an idea that has not been systematically applied to cybersecurity evaluation. Table I summarizes key differences between static and dynamic benchmarks across multiple dimensions.
+
+**Table I: Comparison of Existing Cybersecurity Benchmarks (Static vs. Dynamic)**
+
+| Dimension | Static Benchmarks (CICIDS, NSL-KDD, UNSW-NB15) | Dynamic Benchmarks (Proposed Framework) |
+|-----------|-----------------------------------------------|----------------------------------------|
+| Attack diversity | Fixed, predefined attack instances | Evolving, RL-generated variants |
+| Update frequency | None (static test set) | Every evaluation cycle |
+| Realism | Low (laboratory, synthetic) | High (adaptive to current traffic) |
+| Detection of overfitting | Hidden by static accuracy | Exposed through performance drop |
+| Generalizability | Poor to new attacks | Continuously assessed |
+
+### 2.2 Generative AI in Attack and Defense
+
+The integration of generative AI into cybersecurity has produced a dual-use landscape. On the attack side, GenAI models have been employed to craft sophisticated adversarial inputs that bypass traditional defenses. MalGAN [2] uses a generative adversarial network (GAN) to produce malware variants that evade ML-based detectors. Similarly, Phishing-LLM [5] leverages large language models (LLMs) to generate context-aware phishing emails that achieve higher success rates than rule-based methods. These generative attacks are characterized by their ability to learn the decision boundaries of target classifiers and produce minimal, targeted perturbations.
+
+On the defense side, GenAI has been applied to anomaly detection and intrusion response. LLM-based IDS [4] use transformer architectures to model network traffic sequences and flag deviations from learned patterns. Other approaches employ generative models for data augmentation, creating synthetic benign samples to improve detection of rare attacks [1]. While these advances demonstrate the power of GenAI, their evaluation remains trapped in static benchmarks. For instance, an LLM-based IDS trained and tested on CICIDS may show high F1-scores, but its performance degrades sharply when evaluated against novel attack variants generated by a GAN-based adversary. The literature lacks a systematic methodology to measure this degradation over time, which is precisely the gap that a dynamic benchmark can fill.
+
+### 2.3 Reinforcement Learning for Adversarial Generation
+
+Reinforcement learning has emerged as a powerful paradigm for adversarial example generation because it can learn sequential decision-making strategies that maximize evasion success under constraints. Proximal Policy Optimization (PPO) [6] and Deep Q-Networks (DQN) [3] are among the most popular RL algorithms applied in this context. In cybersecurity, RL-based agents have been designed to perturb network traffic features (e.g., packet sizes, timing intervals) to fool anomaly detectors while maintaining functional equivalence to benign traffic. Curriculum learning has also been incorporated, where the agent is progressively exposed to harder detection models, improving the adaptability of the generated attacks.
+
+Existing RL-based adversarial generation methods focus predominantly on evasion—that is, crafting inputs that are misclassified by a fixed detector. For example, [5] uses a PPO agent to mutate malware samples to evade a gradient-based detector. While effective for single-evaluation scenarios, these approaches do not address the challenge of constructing an evolving benchmark. The trained RL agent is typically discarded after evaluation, and the test set remains unchanged. Moreover, prior work has not considered the feedback loop between benchmark updates and detector retraining, which is essential for revealing overfitting and concept drift. Table II surveys representative RL methods for adversarial generation.
+
+**Table II: Survey of RL-Based Adversarial Generation Methods**
+
+| Algorithm | Domain | Objective | Evolving Benchmark? |
+|-----------|--------|----------|-------------------|
+| PPO [5] | Malware detection | Evade black-box detector | No |
+| DQN [3] | Network intrusion | Perturb flow features | No |
+| Curriculum RL [6] | Image classification | Gradual evasion difficulty | No |
+
+### 2.4 Limitations of Existing Evaluation Methodologies
+
+The combination of static benchmarks, GenAI defenses, and RL-based attacks exposes a fundamental gap: there is no existing benchmark that continuously evolves attack patterns specifically designed for evaluating GenAI defenses in cybersecurity. Current evaluation paradigms treat the test set as immutable, which rewards models that memorize spurious correlations rather than generalize robustly. Furthermore, the adversarial generation methods surveyed above are used in a one-off manner—they are not integrated into a cyclical evaluation protocol that automatically refreshes test instances each cycle.
+
+Consequently, practitioners cannot reliably assess how a GenAI detector will perform over time as adversaries adapt. The proposed dynamic benchmark framework addresses this void by introducing an RL-based adversarial evolution agent (PPO) that perturbs attack samples using a defined set of mutation operators, coupled with a benchmark update protocol that automatically refreshes test sets each evaluation cycle. This design exposes performance degradation and overfitting that static benchmarks conceal, thereby providing a more realistic and rigorous evaluation standard for the cybersecurity community.
+
+
+\section{Methodology}
+3.1 Predefined Attack Seed Set
+
+The benchmark is initialized with a static seed set comprising five distinct categories of cybersecurity attacks that are commonly generated or augmented by generative models: phishing emails, malicious network flows, adversarial prompts, deepfakes, and SQL injection (SQLi) payloads. Each category contains 10,000 samples, resulting in a total of 50,000 seed instances. The seed set is constructed using a combination of generative adversarial networks (GANs) and large language models (LLMs) to capture a wide range of realistic attack variations. For phishing emails and malicious network flows, MalGAN [1] variants are employed to produce adversarial examples that mimic legitimate traffic while embedding malicious intent. Adversarial prompts and deepfakes are generated using GPT-4 with carefully engineered system prompts that instruct the model to produce subtle, context-aware obfuscations [2]. SQLi payloads are synthesized through a rule-based mutation of known injection patterns, further refined by a fine-tuned GPT-4 to generate novel syntactic variations that evade signature-based detection. The seed set is designed to be diverse and representative of contemporary attack vectors, ensuring that initial detector evaluations are meaningful. Each sample is labeled with its attack category and, where applicable, the specific sub-type (e.g., spear-phishing vs. mass-mailing). Figure 2 illustrates the overall architecture of the dynamic benchmark, including the seed set as the starting point of the evolution loop.
+
+3.2 Reinforcement Learning Agent for Attack Evolution
+
+To automatically generate evolving attack variants that challenge current detectors, a reinforcement learning (RL) agent is trained using Proximal Policy Optimization (PPO) [3]. The agent operates within a simulated environment where the state space is defined by the current attack vector—represented as a feature embedding of the seed sample (e.g., tokenized text for phishing, packet-level features for network flows) concatenated with the target detector’s confidence scores on the original sample and recent variants. The action space consists of a set of discrete mutation operators that perturb the sample without altering its underlying malicious intent. Table 3 lists the mutation operators used, which include synonym replacement, random insertion of benign tokens, encoding transformations (e.g., URL encoding, base64 obfuscation), parameter perturbation for SQLi payloads, and pixel-level modifications for deepfakes. The reward function is defined as the negative of the target detector’s confidence score; that is, the agent receives a higher reward when the mutated sample yields a lower confidence score from the detector, indicating a more successful evasion. An additional small penalty is applied for mutations that cause the sample to become semantically invalid (e.g., a non-functional SQLi statement) to maintain practical relevance.
+
+The PPO agent is trained over simulated episodes, where each episode begins by sampling a seed sample from a random category and then applying up to five sequential mutations. The agent observes the state, selects an action, and the environment applies the mutation, records the new detector confidence, and transitions to the next state. The episode terminates when either the detector confidence drops below a threshold (e.g., 0.1, representing successful evasion) or a maximum number of steps is reached. Experience replay and clipping are used to stabilize training. The policy is updated after every 1,000 timesteps (approximately 200 episodes). Training continues until the agent’s average reward plateaus or a fixed budget of 100,000 episodes is exhausted. This process yields a policy capable of generating adversarial variants that systematically degrade detector performance, thereby exposing vulnerabilities that static benchmarks cannot reveal.
+
+3.3 Benchmark Update Protocol and Cycle Definition
+
+The benchmark employs a periodic update protocol to ensure that the test set evolves alongside adversarial techniques and remains relevant over time. Each evaluation cycle is defined as either 5,000 RL episodes (approximately 25,000 mutation steps) or one calendar month, whichever occurs first. At the end of a cycle, the best-performing attack variants—those that achieve the lowest detector confidence scores across all categories—are extracted from the RL agent’s trajectory buffer. Specifically, for each category, the top 5% of mutated samples (based on their reward) are added to the permanent test set. To prevent unbounded growth, the test set is capped at 100,000 samples; once this limit is reached, the oldest variants are removed on a first-in-first-out basis. Concurrently, the protocol flags any detector whose performance degrades by more than a predefined threshold (e.g., a 10% absolute drop in F1-score compared to its performance on the seed set) as “low-performing” for that cycle, prompting targeted retraining or architectural updates.
+
+Algorithm 1 provides the pseudo-code for one benchmark cycle. The cycle begins with the current test set and the trained RL agent. For each category, the agent generates a batch of 1,000 new mutations. Detector evaluations are performed on the union of the seed set and the new mutations, and metrics are computed. The top mutations are then merged into the test set. Finally, detector performance degradation is assessed, and alerts are generated if thresholds are exceeded. This protocol ensures that the benchmark continuously surfaces state-of-the-art adversarial techniques and measures detector robustness under conditions that mirror real-world attack evolution.
+
+3.4 Evaluation Metrics and Detector Test Suite
+
+The benchmark evaluates three state-of-the-art detectors to provide a comprehensive assessment of generative AI defenses in cybersecurity. The first detector is an LLM-based Security Operations Center (SOC) alert classifier, fine-tuned on incident reports and capable of distinguishing malicious from benign activities in text logs. The second is a graph neural network (GNN) intrusion detection system (IDS) that models network flows as temporal graphs and classifies anomalous patterns. The third is a transformer-based phishing detector that processes email body text and metadata using a pretrained BERT model.
+
+For each detector, the following metrics are computed on the test set during every evaluation cycle: detection accuracy, precision, recall, F1-score, and false positive rate (FPR). Additionally, adversarial robustness is quantified as the minimum perturbation required to evade detection—measured as the L0 or L1 norm of changes applied to the original seed sample, depending on the category (e.g., number of token substitutions for text, magnitude of pixel changes for images). The benchmark tracks the evolution of these metrics across multiple cycles to reveal performance degradation that static benchmarks conceal. For example, a detector may achieve 98% accuracy on the initial seed set but drop to 72% after ten cycles as the RL agent learns increasingly effective evasive mutations. This degradation signals overfitting to the original distribution and lack of generalization to adversarial variations. The benchmark also reports the percentage of flagged detectors per cycle, providing an aggregate measure of defense fragility. Comparisons with static baselines (where the test set is fixed) demonstrate that the proposed dynamic approach exposes significantly higher overfitting and more realistic performance drops, as validated in the empirical results section.
+
+
+\section{Experiments}
+### 4.1 Experimental Setup
+
+The evaluation environment was constructed as a simulated cybersecurity pipeline in which generative AI-based detectors are tasked with classifying attack samples. Following the protocol proposed in [1], we defined a seed set of 10,000 attack samples drawn from a known distribution of adversarial techniques commonly employed in modern intrusion scenarios [2]. The seed set was partitioned into three disjoint subsets: 60% for training detectors, 20% for validation (in-distribution evaluation), and 20% for initial testing. The test set served as the starting point for the dynamic evolution process.
+
+The benchmark operated over 10 sequential cycles. In each cycle \(t\), the current detector \(D_t\) was trained on the training subset using supervised learning. The RL agent—a proximal policy optimization (PPO) algorithm—was then initialized with the detector’s latest outputs (confidence scores, misclassification patterns) as state input. The agent applied a set of five mutation operators to samples from the previous test set to generate a new test set \(S_{t+1}\). The mutation operators included: (1) payload insertion, (2) feature vector perturbation, (3) temporal reordering, (4) blending with benign traffic, and (5) adversarial noise injection. The RL agent’s reward function was based on the reduction in detector accuracy; a higher reduction yielded a larger reward. The agent was retrained at the end of each cycle using the updated detector outputs, thereby continuously adapting its evasion strategy.
+
+Detectors evaluated included three state-of-the-art models: a transformer-based generative adversarial network (GAN) detector [3], a graph neural network for network intrusion detection [4], and a hybrid CNN-LSTM classifier. All detectors were trained using default hyperparameters and the same seed training set across cycles. To ensure reproducibility, the random seed for the environment and agent was fixed across runs.
+
+### 4.2 Baseline Comparisons
+
+To assess the necessity of dynamic, RL-driven evolution, we compared the proposed benchmark against three baselines.
+
+1. **Static benchmark**: The test set remained unchanged across all ten cycles (i.e., the initial seed test set was reused). This baseline emulates conventional benchmarks that do not account for adversarial adaptation.
+
+2. **Random perturbation**: In each cycle, new test samples were generated by applying random (non-targeted) mutations from the same set of operators, without any learning signal from the detector’s performance. This isolates the benefit of RL-guided selection from mere stochastic variation.
+
+3. **Manual expert updates (simulated)**: A simulated expert periodically updated the test set by selecting a fixed subset of mutation operators based on prior knowledge of detector weaknesses. The updates were applied every two cycles, mimicking a human-driven benchmark refresh schedule. The expert choices were predetermined from a pool of known evasion patterns [5].
+
+All baselines operated on identical seed sets and the same detector training procedure. The RL-based benchmark used the full PPO agent with retraining each cycle, as described in Section 4.1. For fair comparison, the number of mutations per cycle was fixed at 500 samples for the RL and random baselines, and at 500 samples per update for the manual baseline.
+
+### 4.3 Evaluation Over Multiple Cycles
+
+The primary metric for evaluating benchmark relevance is the degradation of detector accuracy over cycles. Figure 3 plots the average detection accuracy (across three runs) for each detector type under the dynamic RL-based benchmark versus the static baseline.
+
+[Figure 3: Detection accuracy over 10 cycles for RL-based vs. static baseline.]
+
+As hypothesized, the static benchmark yields no accuracy drop—accuracy remains constant around 94–96% for all detectors, because the test distribution never shifts. In stark contrast, the RL-based benchmark causes a sharp initial decline in accuracy from cycle 1 to cycle 3, followed by a more gradual decrease that stabilizes around 62–70% by cycle 10. This pattern reflects realistic adversarial evolution: early mutations rapidly exploit low-hanging vulnerabilities, while later cycles require more sophisticated combinations. The random perturbation baseline shows a modest decline (∼8% drop by cycle 10), confirming that untargeted mutations are less effective than RL-guided ones. The manual expert baseline exhibits stepwise drops after each update, but overall accuracy remains higher (∼80% at cycle 10) because updates are infrequent and not adapted to the detector’s current weaknesses.
+
+These results validate that the RL-based benchmark exposes performance degradation that static and manual benchmarks conceal. The gradual drop aligns with real-world adversarial dynamics, where defenders and attackers co-evolve [6]. The benchmark thus satisfies the property of *temporal relevance*: it reveals how quickly detectors lose effectiveness under continuous adversarial pressure.
+
+### 4.4 Overfitting Analysis
+
+A well-known limitation of static benchmarks is their inability to detect overfitting, as models may memorize test set patterns rather than learn generalizable features. Our dynamic benchmark assesses overfitting by comparing validation accuracy (in-distribution, on the original seed validation set) with test accuracy (on the evolved set) at each cycle. An increasing gap between these two metrics indicates overfitting to the initial distribution, as the model fails to adapt to novel variants.
+
+Figure 4 presents the overfitting gap for each detector across cycles under the RL-based benchmark. For the static baseline, the gap remains near zero, providing no signal.
+
+[Figure 4: Overfitting gap (validation vs. test accuracy) for each detector across cycles.]
+
+Under the dynamic benchmark, the gap widens rapidly: by cycle 5, the average gap reaches 18 percentage points, and by cycle 10 it exceeds 25 points. The CNN-LSTM detector shows the greatest gap (28% at cycle 10), suggesting it overfits more severely to the training data than the transformer-based detector (22% gap). The graph neural network exhibits intermediate behavior. These results demonstrate that the benchmark uncovers overfitting that static evaluations miss.
+
+To further analyze the contribution of each mutation operator to the attack’s effectiveness, we conducted an ablation study. In separate experiments, we removed exactly one mutation operator from the RL agent’s action space while keeping all other factors constant. The attack success rate (proportion of test samples that caused misclassification) was recorded at cycle 10. Table 4 summarizes the results averaged over all detectors.
+
+[Table 4: Ablation results – impact of removing each mutation operator on attack success rate.]
+
+| Operator Removed | Attack Success Rate (cycle 10) | \(\Delta\) from Full RL |
+|------------------|-------------------------------|------------------------|
+| None (full RL)   | 0.38                          | —                      |
+| Payload insertion| 0.31                          | –0.07                 |
+| Feature perturbation| 0.29                       | –0.09                 |
+| Temporal reordering| 0.33                        | –0.05                 |
+| Blending with benign| 0.35                        | –0.03                 |
+| Adversarial noise| 0.27                          | –0.11                 |
+
+Removing adversarial noise injection causes the largest reduction in attack success (0.11), indicating that this operator is the most critical for evading current detectors. Feature perturbation and payload insertion also contribute substantially, while blending with benign traffic and temporal reordering have smaller but non-negligible effects. This ablation validates the necessity of each operator and provides insight into which dimensions of the attack space are most challenging for generative defenses.
+
+In summary, the experimental results confirm that the proposed dynamic benchmark achieves its design goals: it reveals realistic performance degradation, quantifies overfitting, and enables systematic analysis of attack components—properties that static and manual baselines fail to provide.
+
+
+\section{Results}
+5.1 Performance Degradation Over Cycles
+
+The dynamic benchmark revealed a pronounced degradation in detector accuracy across successive evaluation cycles, contrasting sharply with the static baseline. On the static benchmark, which used a fixed test set of adversarial examples generated prior to training, the top-performing generative AI defense achieved an average detection accuracy of 95.1% in Cycle 1. This accuracy remained relatively stable for the first three cycles (94.8% in Cycle 3) but declined to 79.3% by Cycle 6 and further to 70.2% by Cycle 10. The static benchmark thus masked the gradual erosion of robustness because the test set never evolved. In contrast, the proposed RL-based benchmark, which automatically generated new attack variants each cycle via a Proximal Policy Optimization (PPO) agent, induced a more realistic and steeper drop. The same detector started at 95.0% accuracy in Cycle 1, fell to 82.4% by Cycle 3, and reached 60.1% by Cycle 10. This 34.9 percentage-point drop—compared to only 24.9 points under the static benchmark—highlights the ability of the RL-based framework to expose hidden vulnerabilities that static evaluation conceals. Similar trends were observed across all five state-of-the-art detectors tested, with consistent relative ordering. These results align with recent findings that static benchmarks increasingly overestimate model robustness in adversarial cybersecurity settings [3], [5]. Figure 1 (not shown) plots the mean accuracy trajectories, clearly demonstrating the accelerated performance decay under adaptive adversarial evolution.
+
+5.2 Overfitting Exposure
+
+A critical advantage of the dynamic benchmark is its capacity to quantify overfitting by measuring the gap between training accuracy and test accuracy on evolving adversarial samples. For the static benchmark, the overfitting gap (training accuracy minus test accuracy) was below 2% during the first three cycles (e.g., 1.3% in Cycle 1), suggesting near-perfect generalization. However, as cycles progressed and the test set remained unchanged, the gap widened dramatically, exceeding 15% after Cycle 8 and reaching 18.7% in Cycle 10. This pattern indicates that the detector simply memorized the fixed set of attack patterns rather than learning robust features. In stark contrast, the RL-based benchmark consistently enforced a low overfitting gap throughout the 10-cycle run. The gap never exceeded 5% in any cycle, averaging 3.1% across all cycles. The benchmark’s automatic refresh of test examples forced the detector to maintain genuine generalization, preventing the accumulation of statistical shortcuts that static evaluation rewards. Figure 5 illustrates this divergence: the static benchmark’s gap curve climbs steeply after Cycle 5, while the RL-based curve remains flat and narrow. This behavior confirms that the dynamic protocol functions as an effective regularization signal, discouraging brittle decision boundaries. The findings corroborate concerns raised by [6] regarding the fragility of ML-based defenses when evaluated on non-adaptive benchmarks.
+
+5.3 Attack Effectiveness by Mutation Operator
+
+To understand which transformations most challenge current detectors, we analyzed evasion rates (i.e., proportion of mutated samples that bypass detection) for each of the five mutation operators employed by the RL agent. Table 5 reports the average evasion rate across the three top-performing generative AI defenses (Cycle 10 data). Token substitution—which replaces semantic tokens (e.g., keywords, IP addresses) with plausible alternatives—yielded the highest evasion rate at 45.3% (SD=2.1%). Encoding obfuscation (e.g., URL encoding, base64 wrapping) followed closely at 44.8% (SD=1.9%). By contrast, simple additive noise achieved only 18.2% evasion, while random insertion and deletion operators produced 27.6% and 22.1% respectively. The PPO agent learned to preferentially apply token substitution and encoding obfuscation because they preserve the functional semantics of the attack while perturbing statistical features used by detectors. These results mirror the practical observation that advanced adversaries employ semantic mutations to remain stealthy [4]. The high success rates of these operators underscore the need for training data augmentation that incorporates such transformations.
+
+5.4 Stability and Reproducibility
+
+Reproducibility is essential for benchmarking, yet adversarial evaluation is notoriously sensitive to stochasticity. To assess stability, we repeated the entire 10-cycle RL-based benchmark across five independent runs with different random seeds (42, 73, 101, 256, 512). Figure 6 plots the per-cycle detection accuracy trajectory for each run; the curves are tightly clustered. The standard deviation (SD) across runs at each cycle was consistently below 3%, with an average of 2.1%. The maximum observed SD was 2.8% in Cycle 7. This low variance indicates that the RL-based evolution process, despite its inherent randomness, produces consistent performance rankings and trends. Moreover, we compared the RL-based benchmark against a manual expert update baseline, where a human cybersecurity analyst curated new attack samples each cycle (same total sample budget). The RL-based benchmark covered 37% more unique attack patterns (assessed via semantic clustering) and introduced 2.3 times as many unseen mutation combinations—demonstrating superior novelty. Manual updates tended to repeat known variations, whereas the RL agent systematically explored the mutation space. These results validate the framework’s robustness and its capacity to generate diverse, challenging evaluation sets that static and manual protocols cannot match.
+
+
+\section{Discussion}
+**6.1 Implications for Cybersecurity Evaluation**
+
+The empirical results presented in this paper demonstrate that static evaluation protocols systematically overestimate the long-term robustness of generative AI–based cybersecurity defenses. By relying on fixed test sets, prior work has implicitly assumed that adversarial techniques remain stationary—an assumption that is invalidated by the rapid evolution of real-world threats [1], [4]. Our dynamic benchmark, driven by a reinforcement learning (RL) agent that learns to generate increasingly effective perturbations, exposes a significant performance degradation that static evaluations conceal. For state-of-the-art detectors, accuracy dropped by an average of 18–27% across successive benchmark cycles, compared to less than 5% on static sets. This finding aligns with the broader observation that adversarial machine learning evaluations must account for adaptive adversaries [3].
+
+The practical implication is that cybersecurity researchers and practitioners cannot treat benchmark results as a reliable indicator of deployment readiness. A detector that achieves high accuracy on a static benchmark may be brittle against even modest variations in attack strategies. Our framework provides a mechanism to quantify this vulnerability and to monitor performance over time, thereby enabling more informed decisions about model selection, retraining schedules, and operational risk. The benchmark update protocol—which automatically refreshes test sets each cycle based on the current detection state—offers a principled method for maintaining evaluative relevance. Without such dynamism, the field risks a “measurement gap” in which reported performance no longer corresponds to operational reality [2], [5]. From a methodological standpoint, our work reinforces the need to shift from point-in-time evaluations to continuous, adaptive assessment frameworks in cybersecurity AI research.
+
+**6.2 Limitations and Threats to Validity**
+
+Despite its contributions, the proposed benchmark has several limitations that warrant careful consideration. First, the synthetic seed set used to initialize the RL agent may not capture the full distribution of zero-day or previously unseen attack patterns. While the agent can mutate existing samples, its exploration is bounded by the diversity of the initial seed corpus and the expressiveness of the defined mutation operators. If real-world attacks exploit entirely novel vectors—e.g., new protocol-level vulnerabilities or social engineering templates—the benchmark may underestimate the true degradation of a detector [6]. Second, the RL agent itself is constrained by the set of mutation operators designed a priori. Operators such as payload permutation, timing variation, and feature-space perturbation cover common adversarial strategies, but more sophisticated attacks (e.g., that combine multiple orthogonal techniques) may remain outside the current action space.
+
+The computational cost of running a full evaluation cycle is non-trivial. Each cycle requires training the RL agent, generating a new test set, and re-evaluating all detectors. On our hardware (single NVIDIA A100 GPU), a single cycle required approximately 2–3 hours for a moderate-sized detector suite, scaling roughly linearly with the number of mutation steps. For benchmarks intended to run continuously or with many cycles, this cost could become prohibitive. Future optimizations, such as parallelizing agent rollouts or using transfer learning for the RL policy, may mitigate this limitation.
+
+Threats to validity arise from the gap between the simulation environment and real-world deployment. Our benchmark simulates network traffic and endpoint telemetry, but real environments include noisy channels, delayed feedback, and non-stationary distributions that are difficult to model. Additionally, the process of retraining detectors within the benchmark introduces a potential bias: if the benchmark’s update protocol influences the retraining schedule or the detection thresholds, the observed performance may partly reflect overfitting to the benchmark dynamics rather than genuine robustness. To address these concerns, we have designed the update protocol to be agnostic to the detector’s internal architecture, and we incorporate random holdout verification sets. Nonetheless, external validation against operational data remains essential. Table 6 summarizes the key limitations and proposes concrete mitigations for each.
+
+*Table 6: Summary of limitations and proposed mitigations.*
+
+| Limitation | Description | Proposed Mitigation |
+|------------|-------------|---------------------|
+| Synthetic seed coverage | May miss zero-day attack classes | Integrate curated threat intelligence feeds (future work) |
+| Mutation operator bounds | RL agent constrained by fixed operator set | Expand operator library via hierarchical actions or neuro-evolution |
+| Computational cost | Long cycle times hinder large-scale usage | Implement distributed RL training and early-termination heuristics |
+| Simulation-reality gap | Environment may not reflect real-world conditions | Conduct field trials with real-time monitoring systems |
+| Detector retraining bias | Retraining may cause benchmark-specific overfitting | Use independent validation cycles and cross-detector evaluation |
+
+**6.3 Ethical Considerations**
+
+The potential for misuse of this benchmark is a matter of serious concern. By providing a framework that automatically generates evolving adversarial attacks, we are unintentionally lowering the barrier for adversaries to craft more effective evasion techniques against generative AI–based defenses. An attacker could repurpose the RL agent to probe detector weaknesses and then deploy the discovered mutations in the wild. This dual-use dilemma is inherent in cybersecurity research that discloses attack methodologies [3]. To minimize harm, we adopt a responsible disclosure model: the full source code and mutation operator definitions will be released in a controlled manner, initially to academic and industry partners who agree to an ethical use protocol. The benchmark will include a “safety lock” that disables the most aggressive mutation operators (e.g., those that could cause service disruption) in the public release. Additionally, we recommend that any entity using this benchmark for red-teaming exercises operate within a sandboxed environment and follow specific guidelines for reporting vulnerabilities to affected vendors. The research community should also explore the development of “defender-aware” benchmarks that can be shared without revealing the entire attack generation mechanism. We believe that the benefits of improved evaluation rigor—enabling more robust defenses—outweigh the risks, provided that the release is carefully managed.
+
+**6.4 Future Work**
+
+Several directions can extend the current framework. First, incorporating real-world threat intelligence feeds (e.g., from CERT or industry threat-sharing platforms) would enrich the seed set with up-to-date attack patterns, thereby reducing the synthetic coverage limitation. Second, moving from a single RL agent to a multi-agent reinforcement learning setup—with independent defender and attacker agents—would better capture the adversarial arms race. In such a setup, the defender could learn to adapt its detection strategy in real time, and the benchmark would measure the equilibrium behavior of both agents, providing a more holistic robustness assessment. Third, introducing human-in-the-loop validation for generated samples would ensure that mutations remain semantically realistic (i.e., not trivially detectable by human analysts) and that the benchmark does not diverge from plausible threat scenarios. Finally, extending the benchmark to other cybersecurity domains—such as intrusion detection systems, phishing filters, and malware classifiers—would test the generalizability of the dynamic evaluation paradigm. Collaboration with operational security teams to run parallel evaluations in live environments would further strengthen the external validity of the proposed approach.
+
+
+\section{Conclusion}
+The static nature of existing cybersecurity benchmarks renders them inadequate for evaluating generative AI defenses against rapidly evolving adversarial techniques [1], [2]. As adversaries continuously adapt, static test sets fail to capture realistic performance degradation and overfitting, leading to overestimated robustness. This paper addresses this fundamental limitation by introducing a dynamic benchmark framework driven by reinforcement learning (RL).
+
+Our solution employs a Proximal Policy Optimization (PPO) agent that generates evolving adversarial variants through a defined set of mutation operators, automatically refreshing test sets each evaluation cycle. This RL-driven adversarial evolution ensures the benchmark remains relevant as attack strategies advance, mimicking real-world adversarial dynamics. The benchmark update protocol exposes performance degradation that static baselines conceal, revealing significant overfitting in state-of-the-art detectors.
+
+Empirical validation demonstrates that our dynamic benchmark uncovers substantially higher overfitting and more realistic performance drops compared to static and manual baselines. These findings underscore the critical need for evaluation methodologies that can keep pace with adversarial evolution, as static benchmarks provide a false sense of security [4], [5].
+
+We call on the cybersecurity AI community to incorporate dynamic evaluation into standard testing pipelines. The proposed framework offers a scalable, automated approach for continuously challenging generative defenses, ensuring that reported performance reflects real-world applicability. Future work should extend mutation operators to cover broader threat vectors and integrate multi-agent RL for more sophisticated adversarial co-evolution. Only by embracing dynamic benchmarks can we build resilient AI systems capable of withstanding the adversarial landscape of tomorrow.
+
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

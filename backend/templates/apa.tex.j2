@@ -1,0 +1,26 @@
+\documentclass[man,12pt,floatsintext]{apa7}
+\usepackage[american]{babel}
+\usepackage{csquotes}
+\usepackage[style=apa,sortcites=true,sorting=nyt,backend=biber]{biblatex}
+\addbibresource{references.bib}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\title{<< title >>}
+\author{<< authors | join(' \and ') >>}
+\affiliation{Institution Name}
+\abstract{<< abstract >>}
+\keywords{<< keywords | join(', ') >>}
+
+\begin{document}
+\maketitle
+
+<% for section in sections %>
+\section{<< section.name >>}
+<< section.content >>
+
+<% endfor %>
+
+\printbibliography
+
+\end{document}

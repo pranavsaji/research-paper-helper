@@ -1,0 +1,49 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{setspace}
+\doublespacing
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{lineno}
+\linenumbers
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\LARGE\bfseries << title >> \par}
+  \vspace{1.5cm}
+  {\large
+<% for author in authors %>
+    << author >><% if not loop.last %>, <% endif %>
+<% endfor %>
+  \par}
+  \vspace{2cm}
+\end{titlepage}
+
+\begin{abstract}
+\noindent\textbf{Background:} \\
+<< abstract >>
+
+\noindent\textbf{Keywords:} << keywords | join('; ') >>
+\end{abstract}
+
+\newpage
+
+<% for section in sections %>
+\section{<< section.name >>}
+<< section.content >>
+
+<% endfor %>
+
+\bibliographystyle{vancouver}
+\bibliography{references}
+
+\end{document}
